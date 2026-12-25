@@ -38,9 +38,10 @@ Toge Shibuya: debuff 40%x2
 Toge SSR Ei: 27.07%x4, 40%x1 2 turns
 Uraume: debuff 120% max
 Kusakabe Ko: 150% max 3 turns
-Mahito Red: debuff 50%x4+45%x3 crit, 60%x1 4 turns
+Mahito Red: debuff 50%x4, 60%x1 4 turns
 Nimble Yuji: debuff 45.12% 3 turns
 Geto SP: 50-65%x3 debuff
+Yuji&Megumi (Ko): tag 1 debuff 40%, Nue 45% yellow tech 3 turns, ulti 30% yellow 4 turns, Max Elephant 20% yellow 6 turns
 """
 
 

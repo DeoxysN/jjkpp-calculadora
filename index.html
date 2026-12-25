@@ -406,18 +406,18 @@ const I18N = {
     buffsTitle: 'Buffs y debuffs (%)', fInf: 'Daño INFLIGIDO (buff)', fPhysBuff: 'BUFF de técnica física (buff)', fRitBuff: 'BUFF de técnica ritual (buff)',
     useEnemy: 'Usar los debuffs del enemigo del turno', ownDebuffs: 'Debuffs del enemigo solo para este ataque',
     advTitle: 'Ventaja de tipo', adv: { dis: 'Desventaja', neutral: 'Neutral', adv: 'Ventaja' },
-    critUnrel: 'El cálculo de críticos y blackflash no es fiable', critWhy: 'Los críticos y blackflashs no son fiables porque se han hecho pruebas entre los datos de las wikis de internet (porcentajes de daño crítico y blackflash) y el juego, y no concordaban de manera clara; tampoco entre la calculadora de daño y el juego.', critTitle: 'Crítico y blackflash', critWarn: 'El cálculo no es 100% fiable.',
+    critUnrel: 'El cálculo de críticos y blackflash no es fiable', critWhy: 'Los críticos y blackflashs no son fiables porque se han hecho pruebas entre los datos de las wikis de internet (porcentajes de daño crítico y blackflash) y el juego, y no concordaban de manera clara; tampoco entre la calculadora de daño y el juego. En base a los testeos, determinamos que el % de crítico y blackflash es aditivo al % de la skill.', critTitle: 'Crítico y blackflash', critWarn: 'El cálculo no es 100% fiable.',
     critHelp: 'Los críticos y blackflash asegurados de la base vienen ya marcados. Cambia cada impacto a tu gusto: nunca es crítico y blackflash a la vez.',
     stNormal: 'Normal', stCrit: 'Crítico', stBF: 'Blackflash', sure: 'asegurado',
     noCritBF: 'no puede ser crítico ni blackflash',
     bfCount: 'Blackflash', critCount: 'Críticos', ofN: n => 'de ' + n,
-    mCrit: '% de daño crítico (ej. 50 = +50 %)', mBF: '% de daño blackflash (ej. 50 = +50 %)',
+    mCrit: '% de daño crítico que se suma a la skill (ej. 50)', mBF: '% de daño blackflash que se suma a la skill (ej. 100)', zone: 'Estado zona (+50 % de blackflash)',
     resultTitle: 'Cálculo paso a paso', factors: 'Factores',
     common: (inf, rec, v) => `Común = 1 + infligido ${inf}% + recibido ${rec}% = ${v}`,
     physF: (a, b, v) => `Física: recibido ${a} × buff ${b} = ${v}`, ritF: (a, b, v) => `Ritual: recibido ${a} × buff ${b} = ${v}`,
     autoIncl: parts => `Ya incluido, automático de la variante: ${parts}`,
     autoInf: v => `+${v}% daño infligido`, autoPhys: v => `+${v}% buff técnica física`, autoRit: v => `+${v}% buff técnica ritual`,
-    formula: 'Fórmula: técnica × %skill × común × recibido_téc × buff_téc [× golpes/estado] × ventaja',
+    formula: 'Fórmula: técnica × (%skill + crít./BF) × común × recibido_téc × buff_téc [× golpes/estado] × ventaja',
     physWord: 'físico', ritWord: 'ritual', hitsWord: n => n + ' golpes', normalWord: 'normal', critShort: 'crít.', bfShort: 'BF', advWord: 'ventaja',
     total: 'Daño total', approx: 'Crítico y blackflash son aproximados: puede variar bastante en el juego por el RNG y la falta de datos.',
     missPhys: 'Falta tu técnica física total.', missRit: 'Falta tu técnica ritual total.',
@@ -428,7 +428,7 @@ const I18N = {
     howText: [
       'Por cada tipo de técnica (física y ritual): técnica base × % del impacto × (1 + daño infligido + daño recibido) × (1 + recibido de la técnica) × (1 + buff de la técnica). El híbrido suma los dos tipos. Después se multiplica por los golpes y por la ventaja de tipo (×0.5, ×1, ×1.5).',
       'Daño infligido y daño recibido forman un solo grupo con una sola base 1. A cada grupo se le suma siempre la base, así un 25 % da ×1.25 y nunca reduce el daño. Los valores negativos sirven para simular defensas (ej. -80).',
-      'El bonus de crítico de la base de datos se aplica entero (50 = ×1.5) y el de blackflash al 50 %. En habilidades con blackflash asegurado, el % de la skill ya lo incluye. Los bonus que escribas a mano se aplican tal cual (50 = ×1.5).',
+      'El bonus de crítico (50) y de blackflash (100) se suma al % de la skill de cada golpe: 150 % + 100 = 250 %. También en los críticos y blackflash asegurados. Los bonus que escribas a mano se suman igual. En estado zona el blackflash suma 50 más. Es una deducción de pruebas en el juego, no un dato oficial.',
     ],
     footData: (c, s, d) => `Base de datos: ${c} personajes SSR y ${s} habilidades de daño (actualizada ${d}). Nombres de personajes y habilidades en inglés.`,
     footNoData: 'No se pudo cargar la base de datos (data.json). Puedes seguir usando la opción «Introducir skill manualmente».',
@@ -468,18 +468,18 @@ const I18N = {
     buffsTitle: 'Buffs and debuffs (%)', fInf: 'Damage DEALT (buff)', fPhysBuff: 'Physical technique BUFF (buff)', fRitBuff: 'Ritual technique BUFF (buff)',
     useEnemy: "Use the turn's enemy debuffs", ownDebuffs: 'Enemy debuffs for this attack only',
     advTitle: 'Type advantage', adv: { dis: 'Disadvantage', neutral: 'Neutral', adv: 'Advantage' },
-    critUnrel: 'The crit and Black Flash calculation is not reliable', critWhy: 'Crits and Black Flashes are not reliable because tests comparing the data from internet wikis (crit and Black Flash damage percentages) with the game did not clearly match, and neither did the damage calculator and the game.', critTitle: 'Critical and Black Flash', critWarn: 'The calculation is not 100% reliable.',
+    critUnrel: 'The crit and Black Flash calculation is not reliable', critWhy: 'Crits and Black Flashes are not reliable because tests comparing the data from internet wikis (crit and Black Flash damage percentages) with the game did not clearly match, and neither did the damage calculator and the game. Based on testing, we determined that the crit and Black Flash % is added to the skill %.', critTitle: 'Critical and Black Flash', critWarn: 'The calculation is not 100% reliable.',
     critHelp: 'Guaranteed crits and Black Flashes from the database come pre-selected. Change each impact as you like: it is never a crit and a Black Flash at once.',
     stNormal: 'Normal', stCrit: 'Critical', stBF: 'Black Flash', sure: 'guaranteed',
     noCritBF: 'cannot be a crit or a Black Flash',
     bfCount: 'Black Flash', critCount: 'Crits', ofN: n => 'of ' + n,
-    mCrit: 'Critical damage % (e.g. 50 = +50 %)', mBF: 'Black Flash damage % (e.g. 50 = +50 %)',
+    mCrit: 'Critical damage % added to the skill (e.g. 50)', mBF: 'Black Flash damage % added to the skill (e.g. 100)', zone: 'Zone state (+50 % Black Flash)',
     resultTitle: 'Step-by-step calculation', factors: 'Factors',
     common: (inf, rec, v) => `Common = 1 + dealt ${inf}% + taken ${rec}% = ${v}`,
     physF: (a, b, v) => `Physical: taken ${a} × buff ${b} = ${v}`, ritF: (a, b, v) => `Ritual: taken ${a} × buff ${b} = ${v}`,
     autoIncl: parts => `Already included, automatic from the variant: ${parts}`,
     autoInf: v => `+${v}% damage dealt`, autoPhys: v => `+${v}% physical technique buff`, autoRit: v => `+${v}% ritual technique buff`,
-    formula: 'Formula: technique × skill % × common × taken_tech × buff_tech [× hits/state] × advantage',
+    formula: 'Formula: technique × (skill % + crit/BF) × common × taken_tech × buff_tech [× hits/state] × advantage',
     physWord: 'physical', ritWord: 'ritual', hitsWord: n => n + ' hits', normalWord: 'normal', critShort: 'crit', bfShort: 'BF', advWord: 'advantage',
     total: 'Total damage', approx: 'Crit and Black Flash are approximate: the game can differ quite a bit because of RNG and missing data.',
     missPhys: 'Your total physical technique is missing.', missRit: 'Your total ritual technique is missing.',
@@ -490,7 +490,7 @@ const I18N = {
     howText: [
       'For each technique type (physical and ritual): base technique × impact % × (1 + damage dealt + damage taken) × (1 + taken from that technique) × (1 + that technique buff). Hybrid adds both types. The result is then multiplied by the number of hits and by the type advantage (×0.5, ×1, ×1.5).',
       'Damage dealt and damage taken form a single group with a single base of 1. Every group always gets the base added, so 25 % gives ×1.25 and never lowers the damage. Negative values simulate defenses (e.g. -80).',
-      'The database critical bonus is applied in full (50 = ×1.5) and the Black Flash bonus at 50 %. For skills with a guaranteed Black Flash, the skill % already includes it. Bonuses you type by hand are applied as they are (50 = ×1.5).',
+      'The critical (50) and Black Flash (100) bonuses are added to the skill % of each hit: 150 % + 100 = 250 %. Guaranteed crits and Black Flashes too. Bonuses you type by hand are added the same way. In the Zone state Black Flash adds 50 more. This is deduced from in-game tests, not official data.',
     ],
     footData: (c, s, d) => `Database: ${c} SSR characters and ${s} damage skills (updated ${d}). Character and skill names are in English.`,
     footNoData: 'The database (data.json) could not be loaded. You can still use "Enter skill manually".',
@@ -551,7 +551,10 @@ function parseList(raw) {
 
 /* ---------------------------------------------------------- damage core */
 const ADV = { dis: 0.5, neutral: 1.0, adv: 1.5 };
-const CAL = { crit: 1, bf: 0.5, bfGuaranteedIncluded: true };
+/* Crit and black flash bonuses are percentage points ADDED to the skill % of each hit
+   (150 % skill + 100 = 250 %), guaranteed ones too. Deduced from in-game tests, not official. */
+const ZONE_BF = 50;
+const ZONE_CHARS = ['yuji-megumi-1-1'];
 const factor = l => Math.max(0, 1 + sum(l) / 100);
 const commonF = m => Math.max(0, 1 + (sum(m.rec) + sum(m.inf)) / 100);
 const physF = m => factor(m.physRec) * factor(m.physBuff);
@@ -561,28 +564,22 @@ function Impact(o) {
     bfRate: null, bfBonus: null, critG: false, bfG: false, uP: false, uR: false }, o);
 }
 // a guaranteed black flash can never be a crit
-/* Guaranteed black flashes whose damage bonus is NOT already inside the skill % (checked in game). */
-const BF_EXTRA = [360, 361];
 const canCrit = i => !i.bfG && (i.critG || !i.fromDb || !!i.critRate);
 const canBF = i => i.bfG || !i.fromDb || !!i.bfRate;
-function stateMult(i, mCrit, mBF) {
-  const mc = i.critBonus != null ? 1 + CAL.crit * i.critBonus / 100 : mCrit;
-  let mb;
-  if (i.bfExtra) mb = 1 + i.bfBonus / 100;
-  else if (i.bfG && CAL.bfGuaranteedIncluded) mb = 1;
-  else if (i.bfBonus != null) mb = 1 + CAL.bf * i.bfBonus / 100;
-  else mb = mBF;
-  return [mc, mb];
+function stateAdd(i, mCrit, mBF) {
+  const c = i.critBonus != null ? i.critBonus : mCrit;
+  const b = (i.bfBonus != null ? i.bfBonus : mBF) + (i.zone ? ZONE_BF : 0);
+  return [c, b];
 }
+const plus = (pct, add) => pct ? pct + add : 0; // a hit without that technique gets no bonus
 const impMods = (mods, imp) => imp.selfPhys ? Object.assign({}, mods, { physBuff: mods.physBuff.concat([imp.selfPhys]) }) : imp.extraRec && !mods.hasExtraChip ? Object.assign({}, mods, { rec: mods.rec.concat([imp.extraRec]) }) : mods;
 function impactDamage(physBase, ritBase, imp, baseMods, adv, mCrit, mBF) {
   const mods = impMods(baseMods, imp);
   const normal = imp.times - imp.crits - imp.bfs;
-  const [mc, mb] = stateMult(imp, mCrit, mBF);
+  const [ac, ab] = stateAdd(imp, mCrit, mBF);
   const common = commonF(mods);
-  const hit = physBase * imp.phys * 1 / 100 * common * physF(mods) + ritBase * imp.rit * 1 / 100 * common * ritF(mods);
-  const perState = Math.max(normal, 0) + imp.crits * mc + imp.bfs * mb;
-  return hit * perState * ADV[adv];
+  const hit = add => physBase * plus(imp.phys, add) / 100 * common * physF(mods) + ritBase * plus(imp.rit, add) / 100 * common * ritF(mods);
+  return (Math.max(normal, 0) * hit(0) + imp.crits * hit(ac) + imp.bfs * hit(ab)) * ADV[adv];
 }
 
 /* ------------------------------------------------- buff picker (level 10) */
@@ -634,8 +631,8 @@ function pickAct(el) {
 /* -------------------------------------------------------------- changelog */
 const CHANGELOG = [
   { date: '2026-12-25',
-    es: ['Nuevo desplegable de buffs y debuffs en cada campo, con el nombre del personaje, valores y acumulaciones editables (nivel 10).', 'Nueva pestaña de actualizaciones.', 'Nueva unidad: Yuji Itadori & Megumi Fushiguro, con su skill extra Max Elephant y sus debuffs. Los que son solo de un color lo indican en el nombre.', 'Combinar skills: Max Elephant, Jogo (rojo) y Yuji Itadori (Ko).', 'Nuevo botón para agregar ataques adicionales a cualquier personaje.', 'El desplegable de la chuleta ahora está junto al campo y pega el valor dentro para que puedas editarlo.', 'Las opciones de combinar skills van una por fila.', 'Un ataque adicional puede ser de otro personaje que ya hayas agregado, y tiene un botón ? que explica qué es.', 'Nuevos modo simple y modo avanzado.', 'Cada ataque puede indicar si aporta buffs o debuffs a los siguientes.', 'El botón ? de cada buff o debuff explica qué es y dónde entra en la fórmula.', 'Arreglado el desplazamiento lateral del selector de personaje en móvil.', 'Los golpes con black flash o crítico asegurado ya no se pueden cambiar.', 'Corregidos los golpes que pueden ser black flash de Yuji & Megumi.', 'Ulti de Yuji & Megumi: el sexto golpe es ritual y el black flash asegurado hace ×2.', 'Mahito Red: quitado el 45% x3 (era resistencia crítica).'],
-    en: ['New buff and debuff dropdown in each field, with character names and editable values and stacks (level 10).', 'New updates tab.', 'New unit: Yuji Itadori & Megumi Fushiguro, with the Max Elephant extra skill and its debuffs. Colour-specific ones say so in their name.', 'Combine skills: Max Elephant, Jogo (red) and Yuji Itadori (Ko).', 'New button to add additional attacks to any character.', 'The cheat sheet dropdown now sits next to the field and pastes the value into it so you can edit it.', 'Combine skill options are shown one per row.', 'An additional attack can belong to another character you already added, and has a ? button explaining it.', 'New simple mode and advanced mode.', 'Each attack can state the buffs or debuffs it brings to the following ones.', 'The ? button on each buff or debuff explains it and shows where it goes in the formula.', 'Fixed sideways scrolling in the character picker on mobile.', 'Hits with a guaranteed black flash or crit can no longer be changed.', 'Fixed which Yuji & Megumi hits can be a black flash.', 'Yuji & Megumi ultimate: the sixth hit is ritual and the guaranteed black flash deals ×2.', 'Mahito Red: removed the 45% x3 (it was critical resistance).'] },
+    es: ['Nuevo desplegable de buffs y debuffs en cada campo, con el nombre del personaje, valores y acumulaciones editables (nivel 10).', 'Nueva pestaña de actualizaciones.', 'Nueva unidad: Yuji Itadori & Megumi Fushiguro, con su skill extra Max Elephant y sus debuffs. Los que son solo de un color lo indican en el nombre.', 'Combinar skills: Max Elephant, Jogo (rojo) y Yuji Itadori (Ko).', 'Nuevo botón para agregar ataques adicionales a cualquier personaje.', 'El desplegable de la chuleta ahora está junto al campo y pega el valor dentro para que puedas editarlo.', 'Las opciones de combinar skills van una por fila.', 'Un ataque adicional puede ser de otro personaje que ya hayas agregado, y tiene un botón ? que explica qué es.', 'Nuevos modo simple y modo avanzado.', 'Cada ataque puede indicar si aporta buffs o debuffs a los siguientes.', 'El botón ? de cada buff o debuff explica qué es y dónde entra en la fórmula.', 'Arreglado el desplazamiento lateral del selector de personaje en móvil.', 'Los golpes con black flash o crítico asegurado ya no se pueden cambiar.', 'Corregidos los golpes que pueden ser black flash de Yuji & Megumi.', 'Ulti de Yuji & Megumi: el sexto golpe es ritual, el black flash asegurado hace ×1,5 y cada golpe físico es del 500% (650% con el medidor Tag al máximo).', 'El % de crítico y blackflash ahora se suma al % de la skill (todos los personajes, también los asegurados) y hay casilla de estado zona para Yuji & Megumi.', 'Mahito Red: quitado el 45% x3 (era resistencia crítica).'],
+    en: ['New buff and debuff dropdown in each field, with character names and editable values and stacks (level 10).', 'New updates tab.', 'New unit: Yuji Itadori & Megumi Fushiguro, with the Max Elephant extra skill and its debuffs. Colour-specific ones say so in their name.', 'Combine skills: Max Elephant, Jogo (red) and Yuji Itadori (Ko).', 'New button to add additional attacks to any character.', 'The cheat sheet dropdown now sits next to the field and pastes the value into it so you can edit it.', 'Combine skill options are shown one per row.', 'An additional attack can belong to another character you already added, and has a ? button explaining it.', 'New simple mode and advanced mode.', 'Each attack can state the buffs or debuffs it brings to the following ones.', 'The ? button on each buff or debuff explains it and shows where it goes in the formula.', 'Fixed sideways scrolling in the character picker on mobile.', 'Hits with a guaranteed black flash or crit can no longer be changed.', 'Fixed which Yuji & Megumi hits can be a black flash.', 'Yuji & Megumi ultimate: the sixth hit is ritual, the guaranteed black flash deals ×1.5 and each physical hit is 500% (650% at max Tag gauge).', 'The crit and Black Flash % is now added to the skill % (all characters, guaranteed ones too), with a Zone state checkbox for Yuji & Megumi.', 'Mahito Red: removed the 45% x3 (it was critical resistance).'] },
   { date: '2026-12-22',
     es: ['Publicación de la web en español e inglés.', 'El bonus de daño crítico se aplica completo.', 'Icono de la pestaña del navegador.'],
     en: ['Website released in Spanish and English.', 'The critical damage bonus is now applied in full.', 'Browser tab icon.'] },
@@ -694,7 +691,7 @@ function rawImpacts(att) {
       return i;
     };
     const main = sk.h.map(toImpact);
-    if (BF_EXTRA.includes(sk.id)) main.forEach(i => { i.bfExtra = i.bfG; });
+    if (att.zone && ZONE_CHARS.includes(sk.c)) main.forEach(i => { i.zone = true; });
     if (!partner) return main;
     if (!isExtra(partner)) {
       const second = partner.h.map(toImpact);
@@ -734,7 +731,7 @@ function getImpacts(att) {
 /* -------------------------------------------------------------- compute */
 function computeAttack(att) {
   const imps = getImpacts(att);
-  const out = { imps, total: 0, per: [], errs: {}, uP: false, uR: false, mods: null, auto: null, miss: [], mCrit: 1, mBF: 1 };
+  const out = { imps, total: 0, per: [], errs: {}, uP: false, uR: false, mods: null, auto: null, miss: [], mCrit: 0, mBF: 0 };
   if (!imps.length) return out;
   const adds = mode === 'simple' ? [] : att.adds || [];
   const addPct = (x, f, i) => { try { return parseExpr(x[f]); } catch (e) { out.errs[`a${att.uid}-add${i}-${f}`] = true; return 0; } };
@@ -774,8 +771,8 @@ function computeAttack(att) {
   const own = imps.concat(addImps.filter((x, i) => !addSource(att, adds[i])));
   if (own.some(i => i.uP) && !pb) out.miss.push(t('missPhys'));
   if (own.some(i => i.uR) && !rb) out.miss.push(t('missRit'));
-  const mCrit = 1 + (() => { try { return parseExpr(att.mCrit); } catch (e) { out.errs[id('mCrit')] = true; return 0; } })() / 100;
-  const mBF = 1 + (() => { try { return parseExpr(att.mBF); } catch (e) { out.errs[id('mBF')] = true; return 0; } })() / 100;
+  const mCrit = (() => { try { return parseExpr(att.mCrit); } catch (e) { out.errs[id('mCrit')] = true; return 0; } })();
+  const mBF = (() => { try { return parseExpr(att.mBF); } catch (e) { out.errs[id('mBF')] = true; return 0; } })();
   out.mCrit = mCrit; out.mBF = mBF;
   ADD_LEFT.forEach(([f]) => { try { parseList((att.left || {})[f]); } catch (e) { out.errs[`a${att.uid}-left-${f}`] = true; } });
   imps.forEach(imp => {
@@ -819,24 +816,26 @@ function stateTags(imp) {
   return out.join('');
 }
 function explainImpact(o, imp, att) {
-  const mods = impMods(o.mods, imp), common = commonF(mods), terms = [];
-  if (imp.uP) terms.push(`${fmtInt(o.pb)} × ${n6(imp.phys)}% × ${n4(common)} × ${n4(factor(mods.physRec))} × ${n4(factor(mods.physBuff))}`);
-  if (imp.uR) terms.push(`${fmtInt(o.rb)} × ${n6(imp.rit)}% × ${n4(common)} × ${n4(factor(mods.ritRec))} × ${n4(factor(mods.ritBuff))}`);
-  let body = terms.join(' + ');
-  if (terms.length > 1) body = `(${body})`;
-  const [mc, mb] = stateMult(imp, o.mCrit, o.mBF);
+  const mods = impMods(o.mods, imp), common = commonF(mods);
+  const [ac, ab] = stateAdd(imp, o.mCrit, o.mBF);
+  const body = add => {
+    const pct = v => add ? `(${n6(v)}% + ${n6(add)}%)` : `${n6(v)}%`, terms = [];
+    if (imp.uP) terms.push(`${fmtInt(o.pb)} × ${pct(imp.phys)} × ${n4(common)} × ${n4(factor(mods.physRec))} × ${n4(factor(mods.physBuff))}`);
+    if (imp.uR) terms.push(`${fmtInt(o.rb)} × ${pct(imp.rit)} × ${n4(common)} × ${n4(factor(mods.ritRec))} × ${n4(factor(mods.ritBuff))}`);
+    return terms.length > 1 ? `(${terms.join(' + ')})` : terms.join('');
+  };
   const normal = imp.times - imp.crits - imp.bfs;
-  const per = Math.max(normal, 0) + imp.crits * mc + imp.bfs * mb;
-  let state = '';
+  let expr;
   if (imp.crits || imp.bfs) {
     const p = [];
-    if (normal > 1e-9) p.push(`${fmtG(normal, 4)} ${t('normalWord')}`);
-    if (imp.crits) p.push(`${fmtG(imp.crits, 4)} ${t('critShort')} ×${n4(mc)}`);
-    if (imp.bfs) p.push(`${fmtG(imp.bfs, 4)} ${t('bfShort')} ×${n4(mb)}`);
-    state = ` × (${p.join(' + ')} = ${n4(per)})`;
-  } else if (imp.times > 1) state = ` × ${t('hitsWord', imp.times)}`;
+    if (normal > 1e-9) p.push(`${fmtG(normal, 4)} ${t('normalWord')}: ${body(0)}`);
+    if (imp.crits) p.push(`${fmtG(imp.crits, 4)} ${t('critShort')}: ${body(ac)}`);
+    if (imp.bfs) p.push(`${fmtG(imp.bfs, 4)} ${t('bfShort')}: ${body(ab)}`);
+    const q = [[normal, body(0)], [imp.crits, body(ac)], [imp.bfs, body(ab)]].filter(x => x[0] > 1e-9);
+    expr = q.length === 1 && q[0][0] === 1 ? esc(q[0][1]) : esc('[' + p.join(' + ') + ']');
+  } else expr = esc(body(0) + (imp.times > 1 ? ` × ${t('hitsWord', imp.times)}` : ''));
   const dmg = impactDamage(o.pb, o.rb, imp, o.mods, att.adv, o.mCrit, o.mBF);
-  return `${esc(body)}${esc(state)} × ${fmtG(ADV[att.adv], 3)} (${t('advWord')}) = <em>${fmtInt(dmg)}</em>`;
+  return `${expr} × ${fmtG(ADV[att.adv], 3)} (${t('advWord')}) = <em>${fmtInt(dmg)}</em>`;
 }
 
 /* --------------------------------------------------------------- render */
@@ -985,12 +984,13 @@ function manualHTML(att) {
 }
 function hitsHTML(att, imps) {
   if (!imps.length) return '';
+  const sk = att.source === 'db' && att.skillId != null ? SK[att.skillId] : null;
   let needCrit = false, needBF = false;
   const rows = imps.map((imp, k) => {
     const cc = canCrit(imp), cb = canBF(imp);
     let ctl;
     const lockBF = imp.bfG, lockCrit = imp.critG && !cb;
-    if (lockBF || lockCrit) ctl = `<span class="chip ${lockBF ? 'b' : 'c'}">${t(lockBF ? 'stBF' : 'stCrit')} · ${t('sure')}${imp.bfExtra ? ' (×' + n4(1 + imp.bfBonus / 100) + ')' : ''}</span>`;
+    if (lockBF || lockCrit) ctl = `<span class="chip ${lockBF ? 'b' : 'c'}">${t(lockBF ? 'stBF' : 'stCrit')} · ${t('sure')}${lockBF && imp.bfBonus != null ? ' (+' + n4(stateAdd(imp, 0, 0)[1]) + '%)' : ''}</span>`;
     else if (!cc && !cb) ctl = `<span class="hint">${t('noCritBF')}</span>`;
     else if (imp.times === 1) {
       const cur = imp.bfs ? 'b' : imp.crits ? 'c' : 'n';
@@ -1007,7 +1007,7 @@ function hitsHTML(att, imps) {
     return `<div class="hit"><div class="d"><b>${t('impactN', k + 1)}</b> · ${esc(describe(imp))}</div><div class="ctl">${ctl}</div>` +
       `<div class="v" id="hv-${att.uid}-${k}">0</div></div>`;
   }).join('');
-  return `<div class="stack"><h3 class="t">${t('critTitle')} <span class="tag">${t('critWarn')}</span></h3><p class="hint">${t('critHelp')}</p><div class="field"><div class="row" style="gap:8px"><span class="tag">${t('critUnrel')}</span><button type="button" class="qbtn" style="min-height:30px" data-act="help" aria-expanded="false" aria-label="${esc(t('critUnrel'))}">?</button></div><p class="note help" hidden>${t('critWhy')}</p></div><div class="hits">${rows}</div>` +
+  return `<div class="stack"><h3 class="t">${t('critTitle')} <span class="tag">${t('critWarn')}</span></h3><p class="hint">${t('critHelp')}</p><div class="field"><div class="row" style="gap:8px"><span class="tag">${t('critUnrel')}</span><button type="button" class="qbtn" style="min-height:30px" data-act="help" aria-expanded="false" aria-label="${esc(t('critUnrel'))}">?</button></div><p class="note help" hidden>${t('critWhy')}</p></div>${sk && ZONE_CHARS.includes(sk.c) ? `<label class="row" style="gap:8px;font-size:13.5px"><input type="checkbox" id="a${att.uid}-zone" data-act="zone" ${att.zone ? 'checked' : ''}> ${t('zone')}</label>` : ''}<div class="hits">${rows}</div>` +
     `<div class="grid2" id="mb-${att.uid}"></div></div>`;
 }
 function attackInner(att) {
@@ -1117,7 +1117,7 @@ function update() {
     o.per.forEach((r, k) => { const v = $(`#hv-${att.uid}-${k}`); if (v) v.textContent = fmtInt(r.dmg); });
     const mb = $(`#mb-${att.uid}`);
     if (mb) {
-      const needC = o.imps.some(i => i.crits && i.critBonus == null), needB = o.imps.some(i => i.bfs && i.bfBonus == null && !(i.bfG && CAL.bfGuaranteedIncluded));
+      const needC = o.imps.some(i => i.crits && i.critBonus == null), needB = o.imps.some(i => i.bfs && i.bfBonus == null);
       const sig = (needC ? 'c' : '') + (needB ? 'b' : '');
       if (mb.dataset.sig !== sig) {
         mb.dataset.sig = sig;
@@ -1181,6 +1181,7 @@ function act(a, el) {
     case 'cnt': rerender(att); break;
     case 'st': att.states[i] = v === 'c' ? { c: 1, b: 0 } : v === 'b' ? { c: 0, b: 1 } : { c: 0, b: 0 }; rerender(att); break;
     case 'adv': att.adv = v; mountAttack(att); update(); break;
+    case 'zone': att.zone = el.checked; mountAttack(att); update(); break;
     case 'useEnemy': att.useEnemy = el.checked; mountAttack(att); update(); break;
   }
 }

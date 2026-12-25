@@ -560,7 +560,8 @@ function Impact(o) {
   return Object.assign({ phys: 0, rit: 0, times: 1, crits: 0, bfs: 0, fromDb: false, critRate: null, critBonus: null,
     bfRate: null, bfBonus: null, critG: false, bfG: false, uP: false, uR: false }, o);
 }
-const canCrit = i => i.critG || !i.fromDb || !!i.critRate;
+// a guaranteed black flash can never be a crit
+const canCrit = i => !i.bfG && (i.critG || !i.fromDb || !!i.critRate);
 const canBF = i => i.bfG || !i.fromDb || !!i.bfRate;
 function stateMult(i, mCrit, mBF) {
   const mc = i.critBonus != null ? 1 + CAL.crit * i.critBonus / 100 : mCrit;
@@ -630,8 +631,8 @@ function pickAct(el) {
 /* -------------------------------------------------------------- changelog */
 const CHANGELOG = [
   { date: '2026-12-25',
-    es: ['Nuevo desplegable de buffs y debuffs en cada campo, con el nombre del personaje, valores y acumulaciones editables (nivel 10).', 'Nueva pestaña de actualizaciones.', 'Nueva unidad: Yuji Itadori & Megumi Fushiguro, con su skill extra Max Elephant y sus debuffs. Los que son solo de un color lo indican en el nombre.', 'Combinar skills: Max Elephant, Jogo (rojo) y Yuji Itadori (Ko).', 'Nuevo botón para agregar ataques adicionales a cualquier personaje.', 'El desplegable de la chuleta ahora está junto al campo y pega el valor dentro para que puedas editarlo.', 'Las opciones de combinar skills van una por fila.', 'Un ataque adicional puede ser de otro personaje que ya hayas agregado, y tiene un botón ? que explica qué es.', 'Nuevos modo simple y modo avanzado.', 'Cada ataque puede indicar si aporta buffs o debuffs a los siguientes.', 'El botón ? de cada buff o debuff explica qué es y dónde entra en la fórmula.', 'Arreglado el desplazamiento lateral del selector de personaje en móvil.', 'Mahito Red: quitado el 45% x3 (era resistencia crítica).'],
-    en: ['New buff and debuff dropdown in each field, with character names and editable values and stacks (level 10).', 'New updates tab.', 'New unit: Yuji Itadori & Megumi Fushiguro, with the Max Elephant extra skill and its debuffs. Colour-specific ones say so in their name.', 'Combine skills: Max Elephant, Jogo (red) and Yuji Itadori (Ko).', 'New button to add additional attacks to any character.', 'The cheat sheet dropdown now sits next to the field and pastes the value into it so you can edit it.', 'Combine skill options are shown one per row.', 'An additional attack can belong to another character you already added, and has a ? button explaining it.', 'New simple mode and advanced mode.', 'Each attack can state the buffs or debuffs it brings to the following ones.', 'The ? button on each buff or debuff explains it and shows where it goes in the formula.', 'Fixed sideways scrolling in the character picker on mobile.', 'Mahito Red: removed the 45% x3 (it was critical resistance).'] },
+    es: ['Nuevo desplegable de buffs y debuffs en cada campo, con el nombre del personaje, valores y acumulaciones editables (nivel 10).', 'Nueva pestaña de actualizaciones.', 'Nueva unidad: Yuji Itadori & Megumi Fushiguro, con su skill extra Max Elephant y sus debuffs. Los que son solo de un color lo indican en el nombre.', 'Combinar skills: Max Elephant, Jogo (rojo) y Yuji Itadori (Ko).', 'Nuevo botón para agregar ataques adicionales a cualquier personaje.', 'El desplegable de la chuleta ahora está junto al campo y pega el valor dentro para que puedas editarlo.', 'Las opciones de combinar skills van una por fila.', 'Un ataque adicional puede ser de otro personaje que ya hayas agregado, y tiene un botón ? que explica qué es.', 'Nuevos modo simple y modo avanzado.', 'Cada ataque puede indicar si aporta buffs o debuffs a los siguientes.', 'El botón ? de cada buff o debuff explica qué es y dónde entra en la fórmula.', 'Arreglado el desplazamiento lateral del selector de personaje en móvil.', 'Los golpes con black flash o crítico asegurado ya no se pueden cambiar.', 'Corregidos los golpes que pueden ser black flash de Yuji & Megumi.', 'Mahito Red: quitado el 45% x3 (era resistencia crítica).'],
+    en: ['New buff and debuff dropdown in each field, with character names and editable values and stacks (level 10).', 'New updates tab.', 'New unit: Yuji Itadori & Megumi Fushiguro, with the Max Elephant extra skill and its debuffs. Colour-specific ones say so in their name.', 'Combine skills: Max Elephant, Jogo (red) and Yuji Itadori (Ko).', 'New button to add additional attacks to any character.', 'The cheat sheet dropdown now sits next to the field and pastes the value into it so you can edit it.', 'Combine skill options are shown one per row.', 'An additional attack can belong to another character you already added, and has a ? button explaining it.', 'New simple mode and advanced mode.', 'Each attack can state the buffs or debuffs it brings to the following ones.', 'The ? button on each buff or debuff explains it and shows where it goes in the formula.', 'Fixed sideways scrolling in the character picker on mobile.', 'Hits with a guaranteed black flash or crit can no longer be changed.', 'Fixed which Yuji & Megumi hits can be a black flash.', 'Mahito Red: removed the 45% x3 (it was critical resistance).'] },
   { date: '2026-12-22',
     es: ['Publicación de la web en español e inglés.', 'El bonus de daño crítico se aplica completo.', 'Icono de la pestaña del navegador.'],
     en: ['Website released in Spanish and English.', 'The critical damage bonus is now applied in full.', 'Browser tab icon.'] },
@@ -718,6 +719,8 @@ function getImpacts(att) {
     const st = att.states[k] || defaultState(i);
     let b = canBF(i) ? Math.min(Math.max(0, Math.floor(+st.b) || 0), i.times) : 0;
     let c = canCrit(i) ? Math.min(Math.max(0, Math.floor(+st.c) || 0), i.times - b) : 0;
+    // guaranteed hits are locked: never "normal"
+    if (i.bfG) { b = i.times; c = 0; } else if (i.critG) c = i.times - b;
     i.bfs = b; i.crits = c;
   });
   return imps;
@@ -981,17 +984,19 @@ function hitsHTML(att, imps) {
   const rows = imps.map((imp, k) => {
     const cc = canCrit(imp), cb = canBF(imp);
     let ctl;
-    if (!cc && !cb) ctl = `<span class="hint">${t('noCritBF')}</span>`;
+    const lockBF = imp.bfG, lockCrit = imp.critG && !cb;
+    if (lockBF || lockCrit) ctl = `<span class="chip ${lockBF ? 'b' : 'c'}">${t(lockBF ? 'stBF' : 'stCrit')} · ${t('sure')}</span>`;
+    else if (!cc && !cb) ctl = `<span class="hint">${t('noCritBF')}</span>`;
     else if (imp.times === 1) {
       const cur = imp.bfs ? 'b' : imp.crits ? 'c' : 'n';
       ctl = `<div class="seg seg-sm" role="group">` +
-        `<button type="button" class="${cur === 'n' ? 'on' : ''}" data-act="st" data-i="${k}" data-v="n">${t('stNormal')}</button>` +
+        (imp.critG ? '' : `<button type="button" class="${cur === 'n' ? 'on' : ''}" data-act="st" data-i="${k}" data-v="n">${t('stNormal')}</button>`) +
         (cc ? `<button type="button" class="crit ${cur === 'c' ? 'on' : ''}" data-act="st" data-i="${k}" data-v="c">${t('stCrit')}${imp.critG ? ` · ${t('sure')}` : ''}</button>` : '') +
         (cb ? `<button type="button" class="bf ${cur === 'b' ? 'on' : ''}" data-act="st" data-i="${k}" data-v="b">${t('stBF')}${imp.bfG ? ` · ${t('sure')}` : ''}</button>` : '') + `</div>`;
     } else {
       ctl = `<div class="counts">` +
         (cb ? `<label>${t('bfCount')}<input type="number" min="0" max="${imp.times}" step="1" data-k="bfs" data-i="${k}" data-act="cnt" value="${imp.bfs}" aria-label="${t('bfCount')} ${k + 1}"></label>` : '') +
-        (cc ? `<label>${t('critCount')}<input type="number" min="0" max="${imp.times}" step="1" data-k="crits" data-i="${k}" data-act="cnt" value="${imp.crits}" aria-label="${t('critCount')} ${k + 1}"></label>` : '') +
+        (imp.critG ? `<span class="chip c">${t('stCrit')} · ${t('sure')}: ${imp.crits}</span>` : cc ? `<label>${t('critCount')}<input type="number" min="0" max="${imp.times}" step="1" data-k="crits" data-i="${k}" data-act="cnt" value="${imp.crits}" aria-label="${t('critCount')} ${k + 1}"></label>` : '') +
         `<span class="hint">${t('ofN', imp.times)}</span></div>`;
     }
     return `<div class="hit"><div class="d"><b>${t('impactN', k + 1)}</b> · ${esc(describe(imp))}</div><div class="ctl">${ctl}</div>` +

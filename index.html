@@ -96,6 +96,9 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .seg button:disabled { opacity: .35; cursor: not-allowed; }
 .seg-sm button { padding: 5px 10px; font-size: 13px; }
 .seg.wrapseg { flex-wrap: wrap; }
+.seg.colseg { display: flex; flex-direction: column; width: 100%; }
+.seg.colseg button { border-right: 0; border-bottom: 1px solid var(--line); text-align: left; padding: 10px 12px; }
+.seg.colseg button:last-child { border-bottom: 0; }
 
 /* total bar */
 .totalbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; margin-top: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 16px; display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; box-shadow: 0 6px 18px -14px #000; }
@@ -288,6 +291,10 @@ input[data-k="physBase"]::placeholder, input[data-k="ritBase"]::placeholder { fo
 #updates article { padding: 14px 18px; }
 #updates h2 { font: 700 22px/1.2 var(--font-display); margin-bottom: 8px; }
 #updates ul { padding-left: 20px; display: grid; gap: 4px; }
+.modebar { display: grid; gap: 6px; margin-bottom: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.modebar .seg button { padding: 9px 18px; font-size: 14.5px; font-weight: 700; }
+#calc.simple #addAttack, #calc.simple [data-act="dup"], #calc.simple [data-act="del"] { display: none; }
+.leftbox summary { cursor: pointer; font-weight: 600; }
 .addbox { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: var(--surface-2); }
 .addgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; align-items: end; margin-top: 6px; }
 .addbox summary { cursor: pointer; font-weight: 600; }
@@ -332,7 +339,11 @@ input[data-k="physBase"]::placeholder, input[data-k="ritBase"]::placeholder { fo
     <button type="button" data-act="tab" data-v="updates" data-i18n="tabUpd" aria-pressed="false"></button>
   </div>
   <section id="updates" hidden></section>
-  <div id="calc">
+  <div id="calc" class="simple">
+  <div class="modebar"><div class="seg" role="group">
+    <button type="button" data-act="mode" data-v="simple" data-i18n="modeSimple"></button>
+    <button type="button" data-act="mode" data-v="adv" data-i18n="modeAdv"></button>
+  </div><p class="hint" id="modeHint"></p></div>
   <p class="warn" data-i18n="warning"></p>
   <p class="example" id="exampleNote"></p>
 
@@ -360,7 +371,8 @@ const I18N = {
   es: {
     appName: 'Calculadora de daño',
     extraTitle: 'Combinar skills', extraNone: 'Sin combinar', withWord: 'Con', extraHint: 'La skill extra golpea primero, usa el mismo nivel y su debuff (solo amarillo) se aplica a la skill que viene después.', jogoHint: 'Jogo: solo si cumple sus condiciones, con máximo una ulti. Sus insectos de lumbre no se tienen en cuenta.', yujiHint: 'Yuji: solo en los 2 turnos después de la ulti. La skill elegida arriba va primero; si es la 2.2, su +técnica física ya cuenta en la segunda. Si la 2.2 va segunda, da +30% de daño infligido: no se suma a este ataque, agrégalo a mano en los siguientes.',
-    addBtn: '+ Agregar ataque adicional del personaje', addName: n => 'Ataque adicional ' + n, addPhys: '% de daño físico', addRit: '% de daño ritual', addLeft: 'Buffs y debuffs que deja para los siguientes ataques (%)', addLater: 'Se aplican a los ataques aliados que agregues después.', addPrev: 'Incluye los buffs y debuffs de ataques adicionales anteriores.',
+    addBtn: '+ Agregar ataque adicional del personaje', addName: n => 'Ataque adicional ' + n, addPhys: '% de daño físico', addRit: '% de daño ritual', addLeft: '¿Este ataque aporta algún buff o debuff?', modeSimple: 'Modo simple', modeAdv: 'Modo avanzado', modeSimpleHint: 'El daño de un solo personaje: pon sus stats y todos sus buffs y debuffs.', modeAdvHint: 'Suma el turno completo: ataques aliados, ataques adicionales y lo que aporta cada uno.', addLater: 'Se aplican a los ataques aliados que agregues después.', fromLabel: '¿Quién hace este ataque?', fromSelf: 'Este personaje', ofCard: (n, name) => 'Ataque ' + n + (name ? ' · ' + name : ''), addHelpBtn: '¿Qué es un ataque adicional?',
+    addHelp: 'Son ataques que se activan solos tras un ataque aliado, o al final, cuando todos han atacado. Usan los stats y buffs de quien los hace (sin crítico ni black flash). Para que sea de otro personaje, primero agrégalo como ataque aliado.', addPrev: 'Incluye los buffs y debuffs aportados por ataques anteriores.',
     tabCalc: 'Calculadora', tabUpd: 'Actualizaciones', pickAdd: 'Pegar de la chuleta…', pickVal: 'Porcentaje', pickStacks: 'Acumulaciones', pickDel: 'Quitar',
     warning: 'El daño calculado NO tiene en cuenta las reducciones de daño recibido del enemigo ni los debuffs de daño de tu personaje, a no ser que los calcules tú y los pongas directamente en el apartado que corresponde (valores negativos, ej. -30).',
     example: 'Se abre con un ejemplo. Cambia el personaje, tus stats y los buffs, o pulsa «Reiniciar».',
@@ -419,7 +431,8 @@ const I18N = {
   en: {
     appName: 'Damage calculator',
     extraTitle: 'Combine skills', extraNone: 'Not combined', withWord: 'With', extraHint: 'The extra skill hits first, uses the same level and its debuff (yellow only) applies to the skill that follows.', jogoHint: 'Jogo: only when his conditions are met, one ultimate at most. His ember insects are not counted.', yujiHint: 'Yuji: only during the 2 turns after the ultimate. The skill picked above goes first; if it is 2.2, its physical technique buff already counts for the second one. If 2.2 goes second, it gives +30% damage dealt: not added to this attack, add it by hand on later ones.',
-    addBtn: '+ Add additional attack', addName: n => 'Additional attack ' + n, addPhys: 'Physical damage %', addRit: 'Ritual damage %', addLeft: 'Buffs and debuffs it leaves for the following attacks (%)', addLater: 'They apply to the ally attacks you add after this one.', addPrev: 'Includes buffs and debuffs from earlier additional attacks.',
+    addBtn: '+ Add additional attack', addName: n => 'Additional attack ' + n, addPhys: 'Physical damage %', addRit: 'Ritual damage %', addLeft: 'Does this attack bring any buff or debuff?', modeSimple: 'Simple mode', modeAdv: 'Advanced mode', modeSimpleHint: 'Damage of a single character: enter their stats and all their buffs and debuffs.', modeAdvHint: 'Adds up the whole turn: ally attacks, additional attacks and what each one brings.', addLater: 'They apply to the ally attacks you add after this one.', fromLabel: 'Who makes this attack?', fromSelf: 'This character', ofCard: (n, name) => 'Attack ' + n + (name ? ' · ' + name : ''), addHelpBtn: 'What is an additional attack?',
+    addHelp: 'Attacks that trigger on their own after an ally attacks, or at the end, once everyone has attacked. They use the stats and buffs of whoever makes them (no crit or black flash). To use another character, add them as an ally attack first.', addPrev: 'Includes buffs and debuffs brought by earlier attacks.',
     tabCalc: 'Calculator', tabUpd: 'Updates', pickAdd: 'Paste from cheat sheet…', pickVal: 'Percentage', pickStacks: 'Stacks', pickDel: 'Remove',
     warning: "The calculated damage does NOT include the enemy's damage reductions or damage debuffs on your own character, unless you work them out yourself and enter them in the matching field (negative values, e.g. -30).",
     example: 'It opens with an example. Change the character, your stats and the buffs, or press "Reset".',
@@ -480,6 +493,14 @@ const ES_BROWSER = (navigator.language || 'en').toLowerCase().startsWith('es');
 function loadLang() { try { const v = localStorage.getItem('jjk-lang'); if (v === 'es' || v === 'en') return v; } catch (e) {} return ES_BROWSER ? 'es' : 'en'; }
 function saveLang(v) { try { localStorage.setItem('jjk-lang', v); } catch (e) {} }
 let lang = loadLang();
+let mode = (() => { try { return localStorage.getItem('jjk-mode') === 'adv' ? 'adv' : 'simple'; } catch (e) { return 'simple'; } })();
+/* Simple mode: only the first card, without ally or additional attacks. The rest is kept for advanced mode. */
+const shown = () => mode === 'simple' ? S.attacks.slice(0, 1) : S.attacks;
+function applyMode() {
+  $('#calc').classList.toggle('simple', mode === 'simple');
+  $$('[data-act="mode"]').forEach(b => { b.classList.toggle('on', b.dataset.v === mode); b.setAttribute('aria-pressed', String(b.dataset.v === mode)); });
+  $('#modeHint').textContent = t(mode === 'simple' ? 'modeSimpleHint' : 'modeAdvHint');
+}
 const t = (k, ...a) => { const v = I18N[lang][k]; return typeof v === 'function' ? v(...a) : v; };
 
 /* --------------------------------------------------------------- helpers */
@@ -600,8 +621,8 @@ function pickAct(el) {
 /* -------------------------------------------------------------- changelog */
 const CHANGELOG = [
   { date: '2026-12-25',
-    es: ['Nuevo desplegable de buffs y debuffs en cada campo, con el nombre del personaje, valores y acumulaciones editables (nivel 10).', 'Nueva pestaña de actualizaciones.', 'Nueva unidad: Yuji Itadori & Megumi Fushiguro, con su skill extra Max Elephant y sus debuffs. Los que son solo de un color lo indican en el nombre.', 'Combinar skills: Max Elephant, Jogo (rojo) y Yuji Itadori (Ko).', 'Nuevo botón para agregar ataques adicionales a cualquier personaje.', 'El desplegable de la chuleta ahora está junto al campo y pega el valor dentro para que puedas editarlo.', 'Mahito Red: quitado el 45% x3 (era resistencia crítica).'],
-    en: ['New buff and debuff dropdown in each field, with character names and editable values and stacks (level 10).', 'New updates tab.', 'New unit: Yuji Itadori & Megumi Fushiguro, with the Max Elephant extra skill and its debuffs. Colour-specific ones say so in their name.', 'Combine skills: Max Elephant, Jogo (red) and Yuji Itadori (Ko).', 'New button to add additional attacks to any character.', 'The cheat sheet dropdown now sits next to the field and pastes the value into it so you can edit it.', 'Mahito Red: removed the 45% x3 (it was critical resistance).'] },
+    es: ['Nuevo desplegable de buffs y debuffs en cada campo, con el nombre del personaje, valores y acumulaciones editables (nivel 10).', 'Nueva pestaña de actualizaciones.', 'Nueva unidad: Yuji Itadori & Megumi Fushiguro, con su skill extra Max Elephant y sus debuffs. Los que son solo de un color lo indican en el nombre.', 'Combinar skills: Max Elephant, Jogo (rojo) y Yuji Itadori (Ko).', 'Nuevo botón para agregar ataques adicionales a cualquier personaje.', 'El desplegable de la chuleta ahora está junto al campo y pega el valor dentro para que puedas editarlo.', 'Las opciones de combinar skills van una por fila.', 'Un ataque adicional puede ser de otro personaje que ya hayas agregado, y tiene un botón ? que explica qué es.', 'Nuevos modo simple y modo avanzado.', 'Cada ataque puede indicar si aporta buffs o debuffs a los siguientes.', 'Mahito Red: quitado el 45% x3 (era resistencia crítica).'],
+    en: ['New buff and debuff dropdown in each field, with character names and editable values and stacks (level 10).', 'New updates tab.', 'New unit: Yuji Itadori & Megumi Fushiguro, with the Max Elephant extra skill and its debuffs. Colour-specific ones say so in their name.', 'Combine skills: Max Elephant, Jogo (red) and Yuji Itadori (Ko).', 'New button to add additional attacks to any character.', 'The cheat sheet dropdown now sits next to the field and pastes the value into it so you can edit it.', 'Combine skill options are shown one per row.', 'An additional attack can belong to another character you already added, and has a ? button explaining it.', 'New simple mode and advanced mode.', 'Each attack can state the buffs or debuffs it brings to the following ones.', 'Mahito Red: removed the 45% x3 (it was critical resistance).'] },
   { date: '2026-12-22',
     es: ['Publicación de la web en español e inglés.', 'El bonus de daño crítico se aplica completo.', 'Icono de la pestaña del navegador.'],
     en: ['Website released in Spanish and English.', 'The critical damage bonus is now applied in full.', 'Browser tab icon.'] },
@@ -630,7 +651,7 @@ function newAttack(o) {
     uid: uidSeq++, source: DATA ? 'db' : 'manual', fold: false, search: '', charId: null, skillId: null, level: 10,
     mtype: 'physical', mimps: [{ type: 'physical', phys: '', rit: '', times: '' }], states: [],
     physBase: '', ritBase: '', inf: '', physBuff: '', ritBuff: '',
-    useEnemy: true, rec: '', physRec: '', ritRec: '', picks: [], adds: [], adv: 'adv', mCrit: '', mBF: '',
+    useEnemy: true, rec: '', physRec: '', ritRec: '', picks: [], adds: [], left: {}, adv: 'adv', mCrit: '', mBF: '',
   }, o || {});
 }
 const attackById = uid => S.attacks.find(a => a.uid === uid);
@@ -698,7 +719,7 @@ function computeAttack(att) {
   const imps = getImpacts(att);
   const out = { imps, total: 0, per: [], errs: {}, uP: false, uR: false, mods: null, auto: null, miss: [], mCrit: 1, mBF: 1 };
   if (!imps.length) return out;
-  const adds = att.adds || [];
+  const adds = mode === 'simple' ? [] : att.adds || [];
   const addPct = (x, f, i) => { try { return parseExpr(x[f]); } catch (e) { out.errs[`a${att.uid}-add${i}-${f}`] = true; return 0; } };
   const addImps = adds.map((x, i) => {
     const phys = addPct(x, 'phys', i), rit = addPct(x, 'rit', i);
@@ -733,19 +754,34 @@ function computeAttack(att) {
   const pb = out.uP ? N(att.physBase, id('physBase')) : 0;
   const rb = out.uR ? N(att.ritBase, id('ritBase')) : 0;
   out.pb = pb; out.rb = rb;
-  if (usedP && !pb) out.miss.push(t('missPhys'));
-  if (usedR && !rb) out.miss.push(t('missRit'));
+  const own = imps.concat(addImps.filter((x, i) => !addSource(att, adds[i])));
+  if (own.some(i => i.uP) && !pb) out.miss.push(t('missPhys'));
+  if (own.some(i => i.uR) && !rb) out.miss.push(t('missRit'));
   const mCrit = 1 + (() => { try { return parseExpr(att.mCrit); } catch (e) { out.errs[id('mCrit')] = true; return 0; } })() / 100;
   const mBF = 1 + (() => { try { return parseExpr(att.mBF); } catch (e) { out.errs[id('mBF')] = true; return 0; } })() / 100;
   out.mCrit = mCrit; out.mBF = mBF;
+  ADD_LEFT.forEach(([f]) => { try { parseList((att.left || {})[f]); } catch (e) { out.errs[`a${att.uid}-left-${f}`] = true; } });
   imps.forEach(imp => {
     const d = impactDamage(pb, rb, imp, mods, att.adv, mCrit, mBF);
     out.per.push({ imp, dmg: d });
     out.total += d;
   });
-  addImps.forEach(imp => {
-    const d = impactDamage(pb, rb, imp, mods, att.adv, 1, 1);
-    out.adds.push({ imp, dmg: d });
+  addImps.forEach((imp, i) => {
+    const from = addSource(att, adds[i]);
+    const b = from ? borrowed(from, mods) : { pb, rb, mods };
+    b.mods = Object.assign({}, b.mods);
+    ADD_LEFT.forEach(([f]) => {
+      if (from && !/rec$/i.test(f)) return; // another character only gets the enemy debuffs
+      try { b.mods[f] = b.mods[f].concat(parseList((att.left || {})[f])); } catch (e) { out.errs[`a${att.uid}-left-${f}`] = true; }
+    });
+    if (from) {
+      imp.extraRec = undefined;
+      if (imp.uP && !b.pb) out.miss.push(t('missPhys') + ' (' + cardLabel(from) + ')');
+      if (imp.uR && !b.rb) out.miss.push(t('missRit') + ' (' + cardLabel(from) + ')');
+    }
+    const adv = from ? from.adv : att.adv;
+    const d = impactDamage(b.pb, b.rb, imp, b.mods, adv, 1, 1);
+    out.adds.push({ imp, dmg: d, from, pb: b.pb, rb: b.rb, mods: b.mods, adv });
     out.total += d;
   });
   return out;
@@ -829,25 +865,59 @@ function extraHTML(att, sk) {
   const btn = (id, label) => `<button type="button" class="${cur === id ? 'on' : ''}" data-act="extra" data-v="${id}">${esc(label)}</button>`;
   const label = x => t('withWord') + ' ' + (isExtra(x) ? skName(x) : x.s + ' · ' + skName(x));
   const hints = (list.some(isExtra) ? [t('extraHint')] : []).concat(sk.c === 'jogo-1-2' ? [t('jogoHint')] : [], sk.c === 'yuji-itadori-1-5' ? [t('yujiHint')] : []);
-  return `<div class="field"><label class="sec">${t('extraTitle')}</label><div class="seg wrapseg" role="group">` +
+  return `<div class="field"><label class="sec">${t('extraTitle')}</label><div class="seg colseg" role="group">` +
     btn(0, t('extraNone')) + list.map(x => btn(x.id, label(x))).join('') + `</div>` + hints.map(h => `<p class="hint">${h}</p>`).join('') + `</div>`;
 }
 /* Additional attacks: same stats and buffs as the card, never crit/BF. What they leave affects the cards after this one. */
 const ADD_LEFT = [['rec', 'fRec'], ['physRec', 'fPhysRec'], ['ritRec', 'fRitRec'], ['inf', 'fInf'], ['physBuff', 'fPhysBuff'], ['ritBuff', 'fRitBuff']];
+/* Collapsible "does this attack bring any buff or debuff?" used by cards and additional attacks. */
+function leftHTML(att, values, key, idx) {
+  const fields = ADD_LEFT.map(([f, l]) => {
+    const id = `a${att.uid}-${key}-${f}`;
+    return `<div class="field"><label for="${id}">${t(l)}</label><div class="inp-row">` +
+      `<input id="${id}" type="text" inputmode="decimal" autocomplete="off" data-k="${idx == null ? 'left' : 'add'}"${idx == null ? '' : ` data-a="${idx}"`} data-f="${f}" value="${esc(values[f] || '')}">` +
+      pickerHTMLFor(f, id) + `</div></div>`;
+  }).join('');
+  return `<details class="leftbox"${ADD_LEFT.some(([f]) => values[f]) ? ' open' : ''}><summary>${t('addLeft')}</summary><p class="hint">${t('addLater')}</p><div class="addgrid">${fields}</div></details>`;
+}
 function addsHTML(att) {
-  const input = (i, f, label, ph, list) => `<div class="field"><label for="a${att.uid}-add${i}-${f}">${label}</label><div class="inp-row">` +
-    `<input id="a${att.uid}-add${i}-${f}" type="text" inputmode="decimal" autocomplete="off" data-k="add" data-a="${i}" data-f="${f}" value="${esc(att.adds[i][f] || '')}" placeholder="${ph}">` +
-    (list ? pickerHTMLFor(f, `a${att.uid}-add${i}-${f}`) : '') + `</div></div>`;
+  if (mode === 'simple') return '';
+  const input = (i, f, label, ph) => `<div class="field"><label for="a${att.uid}-add${i}-${f}">${label}</label><div class="inp-row">` +
+    `<input id="a${att.uid}-add${i}-${f}" type="text" inputmode="decimal" autocomplete="off" data-k="add" data-a="${i}" data-f="${f}" value="${esc(att.adds[i][f] || '')}" placeholder="${ph}"></div></div>`;
   const rows = att.adds.map((x, i) => `<div class="addbox"><div class="row" style="justify-content:space-between"><b>${t('addName', i + 1)}</b>` +
     `<button type="button" class="btn danger" data-act="addDel" data-i="${i}">${t('pickDel')}</button></div>` +
+    `<div class="field"><label for="a${att.uid}-add${i}-from">${t('fromLabel')}</label><select id="a${att.uid}-add${i}-from" data-act="addFrom" data-i="${i}">${fromOptions(att, x)}</select></div>` +
     `<div class="addgrid">${input(i, 'phys', t('addPhys'), '0')}${input(i, 'rit', t('addRit'), '0')}</div>` +
-    `<details${ADD_LEFT.some(([f]) => x[f]) ? ' open' : ''}><summary>${t('addLeft')}</summary><p class="hint">${t('addLater')}</p><div class="addgrid">${ADD_LEFT.map(([f, l]) => input(i, f, t(l), '', true)).join('')}</div></details></div>`).join('');
-  return `<div class="stack">${rows}<div class="row"><button type="button" class="btn" data-act="addNew">${t('addBtn')}</button></div></div>`;
+    leftHTML(att, x, `add${i}`, i) + `</div>`).join('');
+  return `<div class="stack">${rows}<div class="field"><div class="row" style="flex-wrap:nowrap"><button type="button" class="btn" data-act="addNew">${t('addBtn')}</button>` +
+    `<button type="button" class="qbtn" data-act="help" aria-expanded="false" aria-label="${esc(t('addHelpBtn'))}" title="${esc(t('addHelpBtn'))}" style="align-self:stretch;min-width:38px">?</button></div><p class="note help" hidden>${t('addHelp')}</p></div></div>`;
+}
+const cardLabel = a => {
+  const sk = a.source === 'db' && a.skillId != null ? SK[a.skillId] : null;
+  return t('ofCard', S.attacks.indexOf(a) + 1, sk ? CH[sk.c].n : a.source === 'db' ? '' : t('manualName'));
+};
+/* Another card the user already added, to borrow its stats and buffs; null = this character. */
+const addSource = (att, x) => S.attacks.find(a => a.uid === x.from && a !== att && getImpacts(a).length) || null;
+function fromOptions(att, x) {
+  const cur = addSource(att, x);
+  return `<option value="">${esc(t('fromSelf'))}</option>` + S.attacks.filter(a => a !== att && getImpacts(a).length)
+    .map(a => `<option value="${a.uid}"${a === cur ? ' selected' : ''}>${esc(cardLabel(a))}</option>`).join('');
+}
+function borrowed(from, mods) {
+  const safe = (fn, d) => { try { return fn(); } catch (e) { return d; } };
+  const sk = from.source === 'db' && from.skillId != null ? SK[from.skillId] : null;
+  const auto = sk && sk.auto ? sk.auto : [];
+  const prev = carried(from);
+  const buffs = (k, n) => safe(() => parseList(from[k]), []).concat(auto[n] ? [auto[n]] : [], prev[k]);
+  return {
+    pb: safe(() => Math.max(0, parseExpr(from.physBase)), 0), rb: safe(() => Math.max(0, parseExpr(from.ritBase)), 0),
+    mods: Object.assign({}, mods, { inf: buffs('inf', 0), physBuff: buffs('physBuff', 1), ritBuff: buffs('ritBuff', 2) }),
+  };
 }
 /* Values left by the additional attacks of the cards before this one. */
 function carried(att) {
   const out = { rec: [], physRec: [], ritRec: [], inf: [], physBuff: [], ritBuff: [] };
-  S.attacks.slice(0, Math.max(0, S.attacks.indexOf(att))).forEach(prev => (prev.adds || []).forEach(x => {
+  S.attacks.slice(0, Math.max(0, S.attacks.indexOf(att))).forEach(prev => [prev.left || {}].concat(prev.adds || []).forEach(x => {
     ADD_LEFT.forEach(([f]) => { try { out[f] = out[f].concat(parseList(x[f])); } catch (e) { /* flagged on its own card */ } });
   }));
   return out;
@@ -940,7 +1010,7 @@ function attackInner(att) {
     (DATA ? `<div class="seg srcseg" role="group"><button type="button" class="${att.source === 'db' ? 'on' : ''}" data-act="source" data-v="db">${t('srcDb')}</button>` +
       `<button type="button" class="${att.source === 'manual' ? 'on' : ''}" data-act="source" data-v="manual">${t('srcManual')}</button></div>` : '') +
     (att.source === 'db' ? pickerHTML(att) : manualHTML(att)) + `</div><div class="stack">${stats}</div></div>` +
-    hitsHTML(att, imps) + (imps.length ? addsHTML(att) : '') + `<div class="res" id="res-${att.uid}"></div></div>`;
+    hitsHTML(att, imps) + (imps.length && mode === 'adv' ? leftHTML(att, att.left || (att.left = {}), 'left') + addsHTML(att) : '') + `<div class="res" id="res-${att.uid}"></div></div>`;
 }
 function mountAttack(att) {
   let el = $(`#att-${att.uid}`);
@@ -949,8 +1019,8 @@ function mountAttack(att) {
 }
 function renderAttacks() {
   const host = $('#attacks');
-  host.innerHTML = S.attacks.map(a => `<article class="card" id="att-${a.uid}" data-uid="${a.uid}" style="margin-bottom:14px"></article>`).join('');
-  S.attacks.forEach(mountAttack);
+  host.innerHTML = shown().map(a => `<article class="card" id="att-${a.uid}" data-uid="${a.uid}" style="margin-bottom:14px"></article>`).join('');
+  shown().forEach(mountAttack);
 }
 function renderEnemy() {
   const e = S.enemy;
@@ -972,7 +1042,7 @@ function renderStatic() {
     `<p class="hint" style="margin-top:10px">${t('cheatNote')}</p><ul>` +
     ((DATA && DATA.cheatsheet) || []).map(l => { const i = l.indexOf(':'); return i > 0 ? `<li><b>${esc(l.slice(0, i))}</b>${esc(l.slice(i))}</li>` : `<li>${esc(l)}</li>`; }).join('') + `</ul>`;
 }
-function renderAll() { renderStatic(); renderUpdates(); renderEnemy(); renderAttacks(); update(); }
+function renderAll() { renderStatic(); applyMode(); renderUpdates(); renderEnemy(); renderAttacks(); update(); }
 
 /* --------------------------------------------------------------- update */
 function resultHTML(att, o) {
@@ -993,7 +1063,7 @@ function resultHTML(att, o) {
   }
   const steps = o.per.map((r, k) => `<li><div class="step-h">${t('impactN', k + 1)} · ${esc(describe(r.imp))} ${stateTags(r.imp)}</div>` +
     `<div class="step mono">${explainImpact(o, r.imp, att)}</div></li>`).join('');
-  const addSteps = o.adds.map((r, k) => `<li><div class="step-h">${t('addName', k + 1)} · ${esc(describe(r.imp))}</div><div class="step mono">${explainImpact(o, r.imp, att)}</div></li>`).join('');
+  const addSteps = o.adds.map((r, k) => `<li><div class="step-h">${t('addName', k + 1)}${r.from ? ' · ' + esc(cardLabel(r.from)) : ''} · ${esc(describe(r.imp))}</div><div class="step mono">${explainImpact(Object.assign({}, o, { pb: r.pb, rb: r.rb, mods: r.mods }), r.imp, Object.assign({}, att, { adv: r.adv }))}</div></li>`).join('');
   if (o.prev) autoLine += `<p class="hint">${t('addPrev')}</p>`;
   const approx = o.imps.some(i => i.crits || i.bfs) ? `<p class="approx">${t('approx')}</p>` : '';
   return `<h3 class="t">${t('resultTitle')}</h3><ul class="facts mono">${facts}</ul>${autoLine}<p class="approx mono">${t('formula')}</p>` +
@@ -1005,7 +1075,8 @@ function update() {
   const errs = {};
   let grand = 0;
   const chips = [];
-  S.attacks.forEach(att => {
+  $$('select[data-act="addFrom"]').forEach(sel => { const a = attOf(sel); const x = a && a.adds[+sel.dataset.i]; if (x && sel !== document.activeElement) sel.innerHTML = fromOptions(a, x); });
+  shown().forEach(att => {
     const o = computeAttack(att);
     Object.assign(errs, o.errs);
     const res = $(`#res-${att.uid}`);
@@ -1027,14 +1098,14 @@ function update() {
   });
   // enemy fields that no attack uses are still validated
   ['rec', 'physRec', 'ritRec'].forEach(k => { try { parseList(S.enemy[k]); } catch (e) { errs['e-' + k] = true; } });
-  $$('input[data-list], input[data-k="physBase"], input[data-k="ritBase"], input[data-k="mCrit"], input[data-k="mBF"], input[data-k="add"]').forEach(inp => {
+  $$('input[data-list], input[data-k="physBase"], input[data-k="ritBase"], input[data-k="mCrit"], input[data-k="mBF"], input[data-k="add"], input[data-k="left"]').forEach(inp => {
     const bad = !!errs[inp.id];
     inp.classList.toggle('invalid', bad);
     const er = inp.closest('.field') && inp.closest('.field').querySelector('.err');
     if (er) er.hidden = !bad;
   });
   $('#totalbar').innerHTML = `<div><div class="lbl">${t('turnTotal')}</div><div class="num">${fmtInt(grand)}</div></div>` +
-    `<span class="chip t">${t('nAttacks', S.attacks.length)}</span><div class="chips">${chips.join('')}</div>`;
+    `<span class="chip t">${t('nAttacks', shown().length)}</span><div class="chips">${chips.join('')}</div>`;
 }
 
 /* --------------------------------------------------------------- events */
@@ -1065,6 +1136,8 @@ function act(a, el) {
     case 'pickChar': att.charId = el.dataset.id; att.skillId = null; att.states = []; rerender(att); break;
     case 'pickSkill': att.extraId = 0; att.skillId = +el.dataset.id; att.states = []; rerender(att); break;
     case 'level': att.level = +v; rerender(att); break;
+    case 'addFrom': att.adds[i].from = el.value ? +el.value : undefined; update(); break;
+    case 'mode': mode = v; try { localStorage.setItem('jjk-mode', v); } catch (e) {} applyMode(); renderAttacks(); update(); break;
     case 'addNew': att.adds = (att.adds || []).concat([{}]); rerender(att); break;
     case 'addDel': att.adds.splice(i, 1); rerender(att); break;
     case 'extra': att.extraId = +v; att.states = []; rerender(att); break;
@@ -1095,6 +1168,7 @@ document.addEventListener('input', e => {
   if (el.dataset.scope === 'enemy') { S.enemy[k] = el.value; update(); return; }
   const att = attOf(el); if (!att) return;
   if (k === 'search') { att.search = el.value; patchCharList(att); return; }
+  if (k === 'left') { (att.left || (att.left = {}))[el.dataset.f] = el.value; update(); return; }
   if (k === 'add') { att.adds[+el.dataset.a][el.dataset.f] = el.value; update(); return; }
   if (el.dataset.i != null) {
     const i = +el.dataset.i;

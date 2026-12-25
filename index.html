@@ -561,12 +561,15 @@ function Impact(o) {
     bfRate: null, bfBonus: null, critG: false, bfG: false, uP: false, uR: false }, o);
 }
 // a guaranteed black flash can never be a crit
+/* Guaranteed black flashes whose damage bonus is NOT already inside the skill % (checked in game). */
+const BF_EXTRA = [360, 361];
 const canCrit = i => !i.bfG && (i.critG || !i.fromDb || !!i.critRate);
 const canBF = i => i.bfG || !i.fromDb || !!i.bfRate;
 function stateMult(i, mCrit, mBF) {
   const mc = i.critBonus != null ? 1 + CAL.crit * i.critBonus / 100 : mCrit;
   let mb;
-  if (i.bfG && CAL.bfGuaranteedIncluded) mb = 1;
+  if (i.bfExtra) mb = 1 + i.bfBonus / 100;
+  else if (i.bfG && CAL.bfGuaranteedIncluded) mb = 1;
   else if (i.bfBonus != null) mb = 1 + CAL.bf * i.bfBonus / 100;
   else mb = mBF;
   return [mc, mb];
@@ -631,8 +634,8 @@ function pickAct(el) {
 /* -------------------------------------------------------------- changelog */
 const CHANGELOG = [
   { date: '2026-12-25',
-    es: ['Nuevo desplegable de buffs y debuffs en cada campo, con el nombre del personaje, valores y acumulaciones editables (nivel 10).', 'Nueva pestaña de actualizaciones.', 'Nueva unidad: Yuji Itadori & Megumi Fushiguro, con su skill extra Max Elephant y sus debuffs. Los que son solo de un color lo indican en el nombre.', 'Combinar skills: Max Elephant, Jogo (rojo) y Yuji Itadori (Ko).', 'Nuevo botón para agregar ataques adicionales a cualquier personaje.', 'El desplegable de la chuleta ahora está junto al campo y pega el valor dentro para que puedas editarlo.', 'Las opciones de combinar skills van una por fila.', 'Un ataque adicional puede ser de otro personaje que ya hayas agregado, y tiene un botón ? que explica qué es.', 'Nuevos modo simple y modo avanzado.', 'Cada ataque puede indicar si aporta buffs o debuffs a los siguientes.', 'El botón ? de cada buff o debuff explica qué es y dónde entra en la fórmula.', 'Arreglado el desplazamiento lateral del selector de personaje en móvil.', 'Los golpes con black flash o crítico asegurado ya no se pueden cambiar.', 'Corregidos los golpes que pueden ser black flash de Yuji & Megumi.', 'Mahito Red: quitado el 45% x3 (era resistencia crítica).'],
-    en: ['New buff and debuff dropdown in each field, with character names and editable values and stacks (level 10).', 'New updates tab.', 'New unit: Yuji Itadori & Megumi Fushiguro, with the Max Elephant extra skill and its debuffs. Colour-specific ones say so in their name.', 'Combine skills: Max Elephant, Jogo (red) and Yuji Itadori (Ko).', 'New button to add additional attacks to any character.', 'The cheat sheet dropdown now sits next to the field and pastes the value into it so you can edit it.', 'Combine skill options are shown one per row.', 'An additional attack can belong to another character you already added, and has a ? button explaining it.', 'New simple mode and advanced mode.', 'Each attack can state the buffs or debuffs it brings to the following ones.', 'The ? button on each buff or debuff explains it and shows where it goes in the formula.', 'Fixed sideways scrolling in the character picker on mobile.', 'Hits with a guaranteed black flash or crit can no longer be changed.', 'Fixed which Yuji & Megumi hits can be a black flash.', 'Mahito Red: removed the 45% x3 (it was critical resistance).'] },
+    es: ['Nuevo desplegable de buffs y debuffs en cada campo, con el nombre del personaje, valores y acumulaciones editables (nivel 10).', 'Nueva pestaña de actualizaciones.', 'Nueva unidad: Yuji Itadori & Megumi Fushiguro, con su skill extra Max Elephant y sus debuffs. Los que son solo de un color lo indican en el nombre.', 'Combinar skills: Max Elephant, Jogo (rojo) y Yuji Itadori (Ko).', 'Nuevo botón para agregar ataques adicionales a cualquier personaje.', 'El desplegable de la chuleta ahora está junto al campo y pega el valor dentro para que puedas editarlo.', 'Las opciones de combinar skills van una por fila.', 'Un ataque adicional puede ser de otro personaje que ya hayas agregado, y tiene un botón ? que explica qué es.', 'Nuevos modo simple y modo avanzado.', 'Cada ataque puede indicar si aporta buffs o debuffs a los siguientes.', 'El botón ? de cada buff o debuff explica qué es y dónde entra en la fórmula.', 'Arreglado el desplazamiento lateral del selector de personaje en móvil.', 'Los golpes con black flash o crítico asegurado ya no se pueden cambiar.', 'Corregidos los golpes que pueden ser black flash de Yuji & Megumi.', 'Ulti de Yuji & Megumi: el sexto golpe es ritual y el black flash asegurado hace ×2.', 'Mahito Red: quitado el 45% x3 (era resistencia crítica).'],
+    en: ['New buff and debuff dropdown in each field, with character names and editable values and stacks (level 10).', 'New updates tab.', 'New unit: Yuji Itadori & Megumi Fushiguro, with the Max Elephant extra skill and its debuffs. Colour-specific ones say so in their name.', 'Combine skills: Max Elephant, Jogo (red) and Yuji Itadori (Ko).', 'New button to add additional attacks to any character.', 'The cheat sheet dropdown now sits next to the field and pastes the value into it so you can edit it.', 'Combine skill options are shown one per row.', 'An additional attack can belong to another character you already added, and has a ? button explaining it.', 'New simple mode and advanced mode.', 'Each attack can state the buffs or debuffs it brings to the following ones.', 'The ? button on each buff or debuff explains it and shows where it goes in the formula.', 'Fixed sideways scrolling in the character picker on mobile.', 'Hits with a guaranteed black flash or crit can no longer be changed.', 'Fixed which Yuji & Megumi hits can be a black flash.', 'Yuji & Megumi ultimate: the sixth hit is ritual and the guaranteed black flash deals ×2.', 'Mahito Red: removed the 45% x3 (it was critical resistance).'] },
   { date: '2026-12-22',
     es: ['Publicación de la web en español e inglés.', 'El bonus de daño crítico se aplica completo.', 'Icono de la pestaña del navegador.'],
     en: ['Website released in Spanish and English.', 'The critical damage bonus is now applied in full.', 'Browser tab icon.'] },
@@ -687,9 +690,11 @@ function rawImpacts(att) {
     const toImpact = h => {
       const i = Impact({ phys: h[pi] || 0, rit: h[ri] || 0, times: h[0], fromDb: true, critRate: h[7], critBonus: h[8],
         bfRate: h[9], bfBonus: h[10], critG: !!h[11], bfG: !!h[12] });
-      i.uP = i.phys !== 0; i.uR = i.rit !== 0; return i;
+      i.uP = i.phys !== 0; i.uR = i.rit !== 0;
+      return i;
     };
     const main = sk.h.map(toImpact);
+    if (BF_EXTRA.includes(sk.id)) main.forEach(i => { i.bfExtra = i.bfG; });
     if (!partner) return main;
     if (!isExtra(partner)) {
       const second = partner.h.map(toImpact);
@@ -985,7 +990,7 @@ function hitsHTML(att, imps) {
     const cc = canCrit(imp), cb = canBF(imp);
     let ctl;
     const lockBF = imp.bfG, lockCrit = imp.critG && !cb;
-    if (lockBF || lockCrit) ctl = `<span class="chip ${lockBF ? 'b' : 'c'}">${t(lockBF ? 'stBF' : 'stCrit')} · ${t('sure')}</span>`;
+    if (lockBF || lockCrit) ctl = `<span class="chip ${lockBF ? 'b' : 'c'}">${t(lockBF ? 'stBF' : 'stCrit')} · ${t('sure')}${imp.bfExtra ? ' (×' + n4(1 + imp.bfBonus / 100) + ')' : ''}</span>`;
     else if (!cc && !cb) ctl = `<span class="hint">${t('noCritBF')}</span>`;
     else if (imp.times === 1) {
       const cur = imp.bfs ? 'b' : imp.crits ? 'c' : 'n';
@@ -1225,7 +1230,7 @@ function boot(d) {
   S.attacks = [exampleState()];
   renderAll();
 }
-fetch('data.json').then(r => { if (!r.ok) throw new Error('http'); return r.json(); }).then(boot).catch(() => boot(null));
+fetch('data.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('http'); return r.json(); }).then(boot).catch(() => boot(null));
 window.__jjk = { computeAttack, newAttack, S: () => S, getData: () => DATA, parseExpr, parseList, setLang: l => { lang = l; renderAll(); } };
 })();
 </script>

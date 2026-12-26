@@ -295,6 +295,11 @@ input[data-k="physBase"]::placeholder, input[data-k="ritBase"]::placeholder { fo
 #updates ul { padding-left: 20px; display: grid; gap: 4px; }
 .modebar { display: grid; gap: 6px; margin-bottom: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .modebar .seg button { padding: 9px 18px; font-size: 14.5px; font-weight: 700; }
+.modebar { justify-items: center; text-align: center; }
+.modebar .seg button[data-v="simple"]::before { content: "\1F4C4  "; }
+.modebar .seg button[data-v="adv"]::before { content: "\1F9EE  "; }
+.modebar .seg button[data-v="adv"] { background: #5a3d08; color: #ffd978; }
+.modebar .seg button[data-v="adv"].on { background: #ffb020; color: #1b1200; }
 #calc.simple #addAttack, #calc.simple [data-act="dup"], #calc.simple [data-act="del"] { display: none; }
 .help p { margin: 0 0 6px; }
 .help .formula { line-height: 1.6; }
@@ -411,7 +416,7 @@ const I18N = {
     stNormal: 'Normal', stCrit: 'Crítico', stBF: 'Blackflash', sure: 'asegurado',
     noCritBF: 'no puede ser crítico ni blackflash',
     bfCount: 'Blackflash', critCount: 'Críticos', ofN: n => 'de ' + n,
-    mCrit: '% de daño crítico que se suma a la skill (ej. 50)', mBF: '% de daño blackflash que se suma a la skill (ej. 100)', zone: 'Estado zona (+50 % de blackflash)',
+    mCrit: '% de daño crítico que se suma a la skill (ej. 50)', mBF: '% de daño blackflash que se suma a la skill (ej. 100)', zone: 'Estado zona: +50 % de daño infligido en blackflash (añade aparte los demás buffs de zona)',
     resultTitle: 'Cálculo paso a paso', factors: 'Factores',
     common: (inf, rec, v) => `Común = 1 + infligido ${inf}% + recibido ${rec}% = ${v}`,
     physF: (a, b, v) => `Física: recibido ${a} × buff ${b} = ${v}`, ritF: (a, b, v) => `Ritual: recibido ${a} × buff ${b} = ${v}`,
@@ -428,7 +433,7 @@ const I18N = {
     howText: [
       'Por cada tipo de técnica (física y ritual): técnica base × % del impacto × (1 + daño infligido + daño recibido) × (1 + recibido de la técnica) × (1 + buff de la técnica). El híbrido suma los dos tipos. Después se multiplica por los golpes y por la ventaja de tipo (×0.5, ×1, ×1.5).',
       'Daño infligido y daño recibido forman un solo grupo con una sola base 1. A cada grupo se le suma siempre la base, así un 25 % da ×1.25 y nunca reduce el daño. Los valores negativos sirven para simular defensas (ej. -80).',
-      'El bonus de crítico (50) y de blackflash (100) se suma al % de la skill de cada golpe: 150 % + 100 = 250 %. También en los críticos y blackflash asegurados. Los bonus que escribas a mano se suman igual. En estado zona el blackflash suma 50 más. Es una deducción de pruebas en el juego, no un dato oficial.',
+      'El bonus de crítico (50) y de blackflash (100) se suma al % de la skill de cada golpe: 150 % + 100 = 250 %. También en los críticos y blackflash asegurados. Los bonus que escribas a mano se suman igual. El estado zona de Yuji & Megumi y de Yuji Itadori (Cursed Energy Flashes Black, con liberación SP) suma 50 % de daño infligido a los blackflash. Es una deducción de pruebas en el juego, no un dato oficial.',
     ],
     footData: (c, s, d) => `Base de datos: ${c} personajes SSR y ${s} habilidades de daño (actualizada ${d}). Nombres de personajes y habilidades en inglés.`,
     footNoData: 'No se pudo cargar la base de datos (data.json). Puedes seguir usando la opción «Introducir skill manualmente».',
@@ -473,7 +478,7 @@ const I18N = {
     stNormal: 'Normal', stCrit: 'Critical', stBF: 'Black Flash', sure: 'guaranteed',
     noCritBF: 'cannot be a crit or a Black Flash',
     bfCount: 'Black Flash', critCount: 'Crits', ofN: n => 'of ' + n,
-    mCrit: 'Critical damage % added to the skill (e.g. 50)', mBF: 'Black Flash damage % added to the skill (e.g. 100)', zone: 'Zone state (+50 % Black Flash)',
+    mCrit: 'Critical damage % added to the skill (e.g. 50)', mBF: 'Black Flash damage % added to the skill (e.g. 100)', zone: 'Zone state: +50 % damage dealt on Black Flash (add the other Zone buffs yourself)',
     resultTitle: 'Step-by-step calculation', factors: 'Factors',
     common: (inf, rec, v) => `Common = 1 + dealt ${inf}% + taken ${rec}% = ${v}`,
     physF: (a, b, v) => `Physical: taken ${a} × buff ${b} = ${v}`, ritF: (a, b, v) => `Ritual: taken ${a} × buff ${b} = ${v}`,
@@ -490,7 +495,7 @@ const I18N = {
     howText: [
       'For each technique type (physical and ritual): base technique × impact % × (1 + damage dealt + damage taken) × (1 + taken from that technique) × (1 + that technique buff). Hybrid adds both types. The result is then multiplied by the number of hits and by the type advantage (×0.5, ×1, ×1.5).',
       'Damage dealt and damage taken form a single group with a single base of 1. Every group always gets the base added, so 25 % gives ×1.25 and never lowers the damage. Negative values simulate defenses (e.g. -80).',
-      'The critical (50) and Black Flash (100) bonuses are added to the skill % of each hit: 150 % + 100 = 250 %. Guaranteed crits and Black Flashes too. Bonuses you type by hand are added the same way. In the Zone state Black Flash adds 50 more. This is deduced from in-game tests, not official data.',
+      'The critical (50) and Black Flash (100) bonuses are added to the skill % of each hit: 150 % + 100 = 250 %. Guaranteed crits and Black Flashes too. Bonuses you type by hand are added the same way. The Zone state of Yuji & Megumi and of Yuji Itadori (Cursed Energy Flashes Black, with SP potential) adds 50 % damage dealt to Black Flashes. This is deduced from in-game tests, not official data.',
     ],
     footData: (c, s, d) => `Database: ${c} SSR characters and ${s} damage skills (updated ${d}). Character and skill names are in English.`,
     footNoData: 'The database (data.json) could not be loaded. You can still use "Enter skill manually".',
@@ -554,7 +559,7 @@ const ADV = { dis: 0.5, neutral: 1.0, adv: 1.5 };
 /* Crit and black flash bonuses are percentage points ADDED to the skill % of each hit
    (150 % skill + 100 = 250 %), guaranteed ones too. Deduced from in-game tests, not official. */
 const ZONE_BF = 50;
-const ZONE_CHARS = ['yuji-megumi-1-1'];
+const ZONE_CHARS = ['yuji-megumi-1-1', 'yuji-itadori-1-2']; // 1-2 needs its SP potential
 const factor = l => Math.max(0, 1 + sum(l) / 100);
 const commonF = m => Math.max(0, 1 + (sum(m.rec) + sum(m.inf)) / 100);
 const physF = m => factor(m.physRec) * factor(m.physBuff);
@@ -568,9 +573,11 @@ const canCrit = i => !i.bfG && (i.critG || !i.fromDb || !!i.critRate);
 const canBF = i => i.bfG || !i.fromDb || !!i.bfRate;
 function stateAdd(i, mCrit, mBF) {
   const c = i.critBonus != null ? i.critBonus : mCrit;
-  const b = (i.bfBonus != null ? i.bfBonus : mBF) + (i.zone ? ZONE_BF : 0);
+  const b = (i.bfBonus != null ? i.bfBonus : mBF);
   return [c, b];
 }
+// Zone state: extra damage dealt that only counts on black flash hits
+const bfMods = (m, i) => i.zone ? Object.assign({}, m, { inf: m.inf.concat([ZONE_BF]) }) : m;
 const plus = (pct, add) => pct ? pct + add : 0; // a hit without that technique gets no bonus
 const impMods = (mods, imp) => imp.selfPhys ? Object.assign({}, mods, { physBuff: mods.physBuff.concat([imp.selfPhys]) }) : imp.extraRec && !mods.hasExtraChip ? Object.assign({}, mods, { rec: mods.rec.concat([imp.extraRec]) }) : mods;
 function impactDamage(physBase, ritBase, imp, baseMods, adv, mCrit, mBF) {
@@ -578,8 +585,8 @@ function impactDamage(physBase, ritBase, imp, baseMods, adv, mCrit, mBF) {
   const normal = imp.times - imp.crits - imp.bfs;
   const [ac, ab] = stateAdd(imp, mCrit, mBF);
   const common = commonF(mods);
-  const hit = add => physBase * plus(imp.phys, add) / 100 * common * physF(mods) + ritBase * plus(imp.rit, add) / 100 * common * ritF(mods);
-  return (Math.max(normal, 0) * hit(0) + imp.crits * hit(ac) + imp.bfs * hit(ab)) * ADV[adv];
+  const hit = (add, com = common) => physBase * plus(imp.phys, add) / 100 * com * physF(mods) + ritBase * plus(imp.rit, add) / 100 * com * ritF(mods);
+  return (Math.max(normal, 0) * hit(0) + imp.crits * hit(ac) + imp.bfs * hit(ab, commonF(bfMods(mods, imp)))) * ADV[adv];
 }
 
 /* ------------------------------------------------- buff picker (level 10) */
@@ -631,8 +638,8 @@ function pickAct(el) {
 /* -------------------------------------------------------------- changelog */
 const CHANGELOG = [
   { date: '2026-12-25',
-    es: ['Nuevo desplegable de buffs y debuffs en cada campo, con el nombre del personaje, valores y acumulaciones editables (nivel 10).', 'Nueva pestaña de actualizaciones.', 'Nueva unidad: Yuji Itadori & Megumi Fushiguro, con su skill extra Max Elephant y sus debuffs. Los que son solo de un color lo indican en el nombre.', 'Combinar skills: Max Elephant, Jogo (rojo) y Yuji Itadori (Ko).', 'Nuevo botón para agregar ataques adicionales a cualquier personaje.', 'El desplegable de la chuleta ahora está junto al campo y pega el valor dentro para que puedas editarlo.', 'Las opciones de combinar skills van una por fila.', 'Un ataque adicional puede ser de otro personaje que ya hayas agregado, y tiene un botón ? que explica qué es.', 'Nuevos modo simple y modo avanzado.', 'Cada ataque puede indicar si aporta buffs o debuffs a los siguientes.', 'El botón ? de cada buff o debuff explica qué es y dónde entra en la fórmula.', 'Arreglado el desplazamiento lateral del selector de personaje en móvil.', 'Los golpes con black flash o crítico asegurado ya no se pueden cambiar.', 'Corregidos los golpes que pueden ser black flash de Yuji & Megumi.', 'Ulti de Yuji & Megumi: el sexto golpe es ritual, el black flash asegurado hace ×1,5 y cada golpe físico es del 500% (650% con el medidor Tag al máximo).', 'El % de crítico y blackflash ahora se suma al % de la skill (todos los personajes, también los asegurados) y hay casilla de estado zona para Yuji & Megumi.', 'Yuji Itadori Maximum Output: en la ulti al máximo el black flash también se duplica (+600).', 'Mahito Red: quitado el 45% x3 (era resistencia crítica).'],
-    en: ['New buff and debuff dropdown in each field, with character names and editable values and stacks (level 10).', 'New updates tab.', 'New unit: Yuji Itadori & Megumi Fushiguro, with the Max Elephant extra skill and its debuffs. Colour-specific ones say so in their name.', 'Combine skills: Max Elephant, Jogo (red) and Yuji Itadori (Ko).', 'New button to add additional attacks to any character.', 'The cheat sheet dropdown now sits next to the field and pastes the value into it so you can edit it.', 'Combine skill options are shown one per row.', 'An additional attack can belong to another character you already added, and has a ? button explaining it.', 'New simple mode and advanced mode.', 'Each attack can state the buffs or debuffs it brings to the following ones.', 'The ? button on each buff or debuff explains it and shows where it goes in the formula.', 'Fixed sideways scrolling in the character picker on mobile.', 'Hits with a guaranteed black flash or crit can no longer be changed.', 'Fixed which Yuji & Megumi hits can be a black flash.', 'Yuji & Megumi ultimate: the sixth hit is ritual, the guaranteed black flash deals ×1.5 and each physical hit is 500% (650% at max Tag gauge).', 'The crit and Black Flash % is now added to the skill % (all characters, guaranteed ones too), with a Zone state checkbox for Yuji & Megumi.', 'Yuji Itadori Maximum Output: in the max ultimate the Black Flash bonus is doubled too (+600).', 'Mahito Red: removed the 45% x3 (it was critical resistance).'] },
+    es: ['Nuevo desplegable de buffs y debuffs en cada campo, con el nombre del personaje, valores y acumulaciones editables (nivel 10).', 'Nueva pestaña de actualizaciones.', 'Nueva unidad: Yuji Itadori & Megumi Fushiguro, con su skill extra Max Elephant y sus debuffs. Los que son solo de un color lo indican en el nombre, pero en la calculadora se tomará en cuenta como sin restricción de color.', 'Combinar skills: Max Elephant, Jogo (rojo) y Yuji Itadori (Zona).', 'Nuevo botón para agregar "Ataques sucesivos" o "Golpe Adicional" a cualquier personaje.', 'El desplegable de la chuleta ahora está junto al campo y pega el valor dentro para que puedas editarlo.', 'Las opciones de combinar skills van una por fila.', 'Un ataque adicional puede ser de otro personaje que ya hayas agregado, y tiene un botón ? que explica qué es.', 'Nuevos modo simple y modo avanzado.', 'Cada ataque puede indicar si aporta buffs o debuffs a los siguientes.', 'El botón ? de cada buff o debuff explica qué es y dónde entra en la fórmula.', 'Arreglado el desplazamiento lateral del selector de personaje en móvil.', 'Los golpes con black flash o crítico asegurado ya no se pueden cambiar.', 'Corregidos los golpes que pueden ser black flash de Yuji & Megumi.', 'Ulti de Yuji & Megumi: el sexto golpe es ritual, el black flash asegurado hace ×1,5 y cada golpe físico es del 500% (650% con el medidor Tag al máximo).', 'El % de crítico y blackflash ahora se suma al % de la skill (todos los personajes, también los asegurados) y hay casilla de estado zona para Yuji & Megumi y Yuji Itadori (Cursed Energy Flashes Black).', 'Yuji Itadori Maximum Output: en la ulti al máximo el black flash también se duplica (+600).', 'Mahito Red: quitado el 45% x3 (era resistencia crítica).'],
+    en: ['New buff and debuff dropdown in each field, with character names and editable values and stacks (level 10).', 'New updates tab.', 'New unit: Yuji Itadori & Megumi Fushiguro, with the Max Elephant extra skill and its debuffs. Colour-specific ones say so in their name, but the calculator treats them as having no colour restriction.', 'Combine skills: Max Elephant, Jogo (red) and Yuji Itadori (Zone).', 'New button to add "Follow-up Attacks" or "Additional Hit" to any character.', 'The cheat sheet dropdown now sits next to the field and pastes the value into it so you can edit it.', 'Combine skill options are shown one per row.', 'An additional attack can belong to another character you already added, and has a ? button explaining it.', 'New simple mode and advanced mode.', 'Each attack can state the buffs or debuffs it brings to the following ones.', 'The ? button on each buff or debuff explains it and shows where it goes in the formula.', 'Fixed sideways scrolling in the character picker on mobile.', 'Hits with a guaranteed black flash or crit can no longer be changed.', 'Fixed which Yuji & Megumi hits can be a black flash.', 'Yuji & Megumi ultimate: the sixth hit is ritual, the guaranteed black flash deals ×1.5 and each physical hit is 500% (650% at max Tag gauge).', 'The crit and Black Flash % is now added to the skill % (all characters, guaranteed ones too), with a Zone state checkbox for Yuji & Megumi and Yuji Itadori (Cursed Energy Flashes Black).', 'Yuji Itadori Maximum Output: in the max ultimate the Black Flash bonus is doubled too (+600).', 'Mahito Red: removed the 45% x3 (it was critical resistance).'] },
   { date: '2026-12-22',
     es: ['Publicación de la web en español e inglés.', 'El bonus de daño crítico se aplica completo.', 'Icono de la pestaña del navegador.'],
     en: ['Website released in Spanish and English.', 'The critical damage bonus is now applied in full.', 'Browser tab icon.'] },
@@ -818,10 +825,11 @@ function stateTags(imp) {
 function explainImpact(o, imp, att) {
   const mods = impMods(o.mods, imp), common = commonF(mods);
   const [ac, ab] = stateAdd(imp, o.mCrit, o.mBF);
-  const body = add => {
+  const bfCommon = commonF(bfMods(mods, imp));
+  const body = (add, com = common) => {
     const pct = v => add ? `(${n6(v)}% + ${n6(add)}%)` : `${n6(v)}%`, terms = [];
-    if (imp.uP) terms.push(`${fmtInt(o.pb)} × ${pct(imp.phys)} × ${n4(common)} × ${n4(factor(mods.physRec))} × ${n4(factor(mods.physBuff))}`);
-    if (imp.uR) terms.push(`${fmtInt(o.rb)} × ${pct(imp.rit)} × ${n4(common)} × ${n4(factor(mods.ritRec))} × ${n4(factor(mods.ritBuff))}`);
+    if (imp.uP) terms.push(`${fmtInt(o.pb)} × ${pct(imp.phys)} × ${n4(com)} × ${n4(factor(mods.physRec))} × ${n4(factor(mods.physBuff))}`);
+    if (imp.uR) terms.push(`${fmtInt(o.rb)} × ${pct(imp.rit)} × ${n4(com)} × ${n4(factor(mods.ritRec))} × ${n4(factor(mods.ritBuff))}`);
     return terms.length > 1 ? `(${terms.join(' + ')})` : terms.join('');
   };
   const normal = imp.times - imp.crits - imp.bfs;
@@ -830,8 +838,8 @@ function explainImpact(o, imp, att) {
     const p = [];
     if (normal > 1e-9) p.push(`${fmtG(normal, 4)} ${t('normalWord')}: ${body(0)}`);
     if (imp.crits) p.push(`${fmtG(imp.crits, 4)} ${t('critShort')}: ${body(ac)}`);
-    if (imp.bfs) p.push(`${fmtG(imp.bfs, 4)} ${t('bfShort')}: ${body(ab)}`);
-    const q = [[normal, body(0)], [imp.crits, body(ac)], [imp.bfs, body(ab)]].filter(x => x[0] > 1e-9);
+    if (imp.bfs) p.push(`${fmtG(imp.bfs, 4)} ${t('bfShort')}: ${body(ab, bfCommon)}`);
+    const q = [[normal, body(0)], [imp.crits, body(ac)], [imp.bfs, body(ab, bfCommon)]].filter(x => x[0] > 1e-9);
     expr = q.length === 1 && q[0][0] === 1 ? esc(q[0][1]) : esc('[' + p.join(' + ') + ']');
   } else expr = esc(body(0) + (imp.times > 1 ? ` × ${t('hitsWord', imp.times)}` : ''));
   const dmg = impactDamage(o.pb, o.rb, imp, o.mods, att.adv, o.mCrit, o.mBF);
